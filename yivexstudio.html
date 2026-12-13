@@ -1,0 +1,1623 @@
+<!DOCTYPE html>
+<html lang="tr" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>yivexStudio</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/lamejs@1.2.1/lame.min.js"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@500;600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-obsidian: #050507;
+            --surface-1: #0b0b10;
+            --surface-2: #121219;
+            --purple-main: #9333ea;
+            --purple-glow: #c084fc;
+        }
+
+        body {
+            background-color: var(--bg-obsidian);
+            color: #f4f4f6;
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            overflow-x: hidden;
+            user-select: none;
+        }
+
+        .brand-font {
+            font-family: 'Outfit', sans-serif;
+            letter-spacing: -0.03em;
+        }
+
+        .mono-font {
+            font-family: 'JetBrains Mono', monospace;
+        }
+
+        .yivex-title {
+            background: linear-gradient(135deg, #ffffff 30%, #d8b4fe 75%, #a855f7 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            text-shadow: 0 0 36px rgba(168, 85, 247, 0.35);
+        }
+
+        /* Özel Range Slider */
+        input[type="range"] {
+            -webkit-appearance: none;
+            appearance: none;
+            background: transparent;
+            cursor: pointer;
+        }
+
+        input[type="range"]::-webkit-slider-runnable-track {
+            height: 5px;
+            border-radius: 999px;
+            background: #1d1d26;
+        }
+
+        input[type="range"]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 16px;
+            height: 16px;
+            border-radius: 50%;
+            background: #c084fc;
+            border: 2px solid #ffffff;
+            margin-top: -5.5px;
+            box-shadow: 0 0 12px rgba(192, 132, 252, 0.85);
+            transition: transform 0.14s ease;
+        }
+
+        input[type="range"]::-webkit-slider-thumb:hover {
+            transform: scale(1.18);
+        }
+
+        input[type="range"].scrubber::-webkit-slider-thumb {
+            width: 13px;
+            height: 13px;
+            margin-top: -4px;
+            background: #ffffff;
+            border: 2px solid #9333ea;
+        }
+
+        .studio-panel {
+            background: linear-gradient(160deg, rgba(15, 15, 21, 0.94), rgba(8, 8, 12, 0.98));
+            border: 1px solid rgba(255, 255, 255, 0.07);
+            box-shadow: 0 20px 50px -15px rgba(0, 0, 0, 0.85);
+        }
+
+        .selection-card {
+            background: linear-gradient(165deg, rgba(17, 17, 25, 0.92), rgba(10, 10, 15, 0.98));
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            transition: all 0.25s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+
+        .selection-card:hover {
+            border-color: rgba(192, 132, 252, 0.65);
+            transform: translateY(-4px);
+            box-shadow: 0 18px 40px -12px rgba(147, 51, 234, 0.32);
+        }
+
+        .primary-purple-btn {
+            background: linear-gradient(135deg, #7e22ce 0%, #9333ea 100%);
+            box-shadow: 0 0 24px rgba(147, 51, 234, 0.4);
+            transition: all 0.2s ease;
+        }
+
+        .primary-purple-btn:hover:not(:disabled) {
+            box-shadow: 0 0 32px rgba(192, 132, 252, 0.65);
+            transform: translateY(-1px);
+        }
+
+        .primary-purple-btn:disabled {
+            opacity: 0.45;
+            cursor: not-allowed;
+        }
+
+        @keyframes fadeSlideUp {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .animate-toast {
+            animation: fadeSlideUp 0.22s ease forwards;
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col bg-[#050507]">
+
+    <!-- Arka Plan İnce Mor Işık -->
+    <div class="fixed top-[-15%] left-1/2 -translate-x-1/2 w-[540px] h-[320px] bg-purple-700/15 blur-[130px] pointer-events-none z-0"></div>
+
+    <!-- ========================================================= -->
+    <!-- EKRAN 1: GİRİŞ EKRANI (LANDING VIEW)                      -->
+    <!-- ========================================================= -->
+    <section id="screen-entry" class="relative z-10 min-h-screen w-full flex flex-col items-center justify-center px-4 text-center overflow-hidden">
+        <!-- Ses Ekleme Kısmı Arka Plan Videosu (Aynı Klasörden, Opaklığı Azıcık Düşük) -->
+        <video id="entry-bg-video" src="background.mp4" autoplay loop muted playsinline class="fixed inset-0 w-full h-full object-cover opacity-35 pointer-events-none z-0"></video>
+        <div class="fixed inset-0 bg-[#050507]/55 pointer-events-none z-0"></div>
+
+        <div class="relative z-10 flex flex-col items-center justify-center w-full">
+            <h1 class="brand-font yivex-title text-5xl sm:text-7xl font-extrabold tracking-tight mb-10 select-none">
+                yivexStudio
+            </h1>
+
+            <div id="landing-dropzone" class="w-full max-w-md studio-panel rounded-3xl p-8 sm:p-10 border border-white/10 hover:border-purple-400/50 transition-all cursor-pointer group">
+                <div class="w-16 h-16 mx-auto mb-5 rounded-2xl bg-purple-500/10 border border-purple-400/25 flex items-center justify-center group-hover:scale-105 group-hover:bg-purple-500/20 transition">
+                    <svg class="w-8 h-8 text-purple-300" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4" />
+                    </svg>
+                </div>
+
+                <div class="text-lg sm:text-xl font-bold text-white mb-1.5">Ses Ekle</div>
+                <p class="text-xs sm:text-sm text-zinc-400 mb-6">
+                    Ses dosyanızı sürükleyin veya bilgisayarınızdan seçin
+                </p>
+
+                <button type="button" id="landing-upload-btn" class="primary-purple-btn w-full py-3.5 px-6 rounded-2xl text-sm font-semibold text-white border border-white/15">
+                    Dosya Seç (MP3, WAV, FLAC, OGG)
+                </button>
+            </div>
+        </div>
+
+        <input id="audio-file-input" type="file" accept="audio/*,.mp3,.wav,.flac,.ogg,.m4a" class="hidden">
+    </section>
+
+    <!-- ========================================================= -->
+    <!-- EKRAN 2: SADECE SEÇİM EKRANI (MODE SELECTION SCREEN)      -->
+    <!-- ========================================================= -->
+    <section id="screen-select" class="hidden relative z-10 min-h-screen w-full max-w-5xl mx-auto px-4 sm:px-6 py-10 flex-col justify-between">
+        <!-- Üst Bar -->
+        <header class="flex items-center justify-between gap-4 pb-4 border-b border-white/[0.08]">
+            <span class="brand-font yivex-title text-2xl sm:text-3xl font-extrabold">yivexStudio</span>
+
+            <div class="flex items-center gap-3 min-w-0">
+                <span id="select-track-name" class="text-xs text-zinc-300 truncate max-w-[180px] sm:max-w-xs mono-font bg-white/[0.04] px-3 py-1.5 rounded-lg border border-white/10">track.mp3</span>
+                <button id="select-change-audio-btn" type="button" class="px-3.5 py-2 rounded-xl bg-white/[0.05] hover:bg-white/[0.1] border border-white/10 text-xs font-medium text-zinc-200 transition shrink-0">
+                    Farklı Ses Ekle
+                </button>
+            </div>
+        </header>
+
+        <!-- Orta Seçim Kartları -->
+        <div class="my-auto py-10 flex flex-col items-center">
+            <div class="text-center mb-8">
+                <h2 class="text-2xl sm:text-3xl font-bold text-white mb-2">İşlem Seçin</h2>
+                <p class="text-xs sm:text-sm text-zinc-400">Uygulamak istediğiniz stüdyo aracını seçerek düzenleme ekranına geçin</p>
+            </div>
+
+            <div class="w-full max-w-3xl grid grid-cols-1 md:grid-cols-2 gap-6 justify-items-center">
+                <!-- Kart 1: Bass Boost & Tiz -->
+                <button type="button" data-select-mode="bass" class="selection-card w-full rounded-3xl p-7 text-left flex flex-col justify-between group cursor-pointer">
+                    <div>
+                        <div class="flex items-center justify-between mb-6">
+                            <span class="w-11 h-11 rounded-2xl bg-purple-500/15 border border-purple-400/35 text-purple-300 font-extrabold text-base flex items-center justify-center group-hover:bg-purple-500/25 transition">1</span>
+                            <span class="text-[11px] font-semibold uppercase tracking-wider text-purple-300/80">Sub-Bass Motoru</span>
+                        </div>
+                        <h3 class="text-xl font-bold text-white mb-2 group-hover:text-purple-200 transition">Bass Boost & Tiz</h3>
+                        <p class="text-xs text-zinc-400 leading-relaxed">
+                            Seste kısılma olmadan derin sub-bass ve opsiyonel kristal tiz ekleyin. Gerçek zamanlı karton bardak mor içecek visualizer ile.
+                        </p>
+                    </div>
+                    <div class="mt-8 pt-4 border-t border-white/[0.06] flex items-center justify-between text-xs font-semibold text-purple-300">
+                        <span>Stüdyoyu Aç</span>
+                        <span class="group-hover:translate-x-1 transition-transform">→</span>
+                    </div>
+                </button>
+
+                <!-- Kart 2: Slowed + Reverb -->
+                <button type="button" data-select-mode="slowed" class="selection-card w-full rounded-3xl p-7 text-left flex flex-col justify-between group cursor-pointer">
+                    <div>
+                        <div class="flex items-center justify-between mb-6">
+                            <span class="w-11 h-11 rounded-2xl bg-purple-500/15 border border-purple-400/35 text-purple-300 font-extrabold text-base flex items-center justify-center group-hover:bg-purple-500/25 transition">2</span>
+                            <span class="text-[11px] font-semibold uppercase tracking-wider text-purple-300/80">Atmosfer</span>
+                        </div>
+                        <h3 class="text-xl font-bold text-white mb-2 group-hover:text-purple-200 transition">Slowed + Reverb</h3>
+                        <p class="text-xs text-zinc-400 leading-relaxed">
+                            Sesi bozulma olmadan doğal biçimde yavaşlatıp kalınlaştırın ve ayarlanabilir salon yankısı (Reverb) ekleyin.
+                        </p>
+                    </div>
+                    <div class="mt-8 pt-4 border-t border-white/[0.06] flex items-center justify-between text-xs font-semibold text-purple-300">
+                        <span>Stüdyoyu Aç</span>
+                        <span class="group-hover:translate-x-1 transition-transform">→</span>
+                    </div>
+                </button>
+            </div>
+        </div>
+
+        <div class="text-center text-[11px] text-zinc-500">
+            Tüm işlemler tarayıcınızda kayıpsız 32-bit ses motoruyla işlenir
+        </div>
+    </section>
+
+    <!-- ========================================================= -->
+    <!-- EKRAN 3: 50/50 BÖLÜNMÜŞ STÜDYO ÇALIŞMA EKRANI              -->
+    <!-- ========================================================= -->
+    <section id="screen-studio" class="hidden relative z-10 min-h-screen w-full flex-col lg:flex-row">
+
+        <!-- ===================================================== -->
+        <!-- SOL YARI (%50): GERİ BUTONU + AYARLAR + OYNATICI + İNDİR -->
+        <!-- ===================================================== -->
+        <div class="w-full lg:w-1/2 min-h-screen bg-[#08080c] border-b lg:border-b-0 lg:border-r border-white/[0.08] p-5 sm:p-7 flex flex-col justify-between gap-5">
+
+            <!-- Üst Header: Geri Butonu & Aktif Mod Başlığı -->
+            <div class="flex items-center justify-between gap-3 pb-4 border-b border-white/[0.08]">
+                <div class="flex items-center gap-3 min-w-0">
+                    <button id="back-to-select-btn" type="button" class="px-3.5 py-2 rounded-xl bg-white/[0.05] hover:bg-purple-500/20 border border-white/10 hover:border-purple-400/40 text-xs font-semibold text-white transition flex items-center gap-1.5 shrink-0">
+                        <span>←</span>
+                        <span>Geri</span>
+                    </button>
+                    <div class="min-w-0">
+                        <h2 id="studio-mode-title" class="text-base sm:text-lg font-bold text-white truncate">1. Bass Boost & Tiz</h2>
+                        <p id="studio-track-name" class="text-[11px] text-zinc-400 truncate mono-font">audio.mp3</p>
+                    </div>
+                </div>
+
+                <span class="brand-font yivex-title text-lg font-extrabold shrink-0 hidden sm:inline">yivexStudio</span>
+            </div>
+
+            <!-- Orta Ayar Alanı (Seçilen Moda Göre Dinamik) -->
+            <div class="flex-1 flex flex-col justify-center space-y-4 overflow-y-auto py-1">
+
+                <!-- MOD 1 AYARLARI: BASS BOOST & TİZ -->
+                <div id="controls-bass" class="space-y-4">
+                    <div class="flex items-center justify-between">
+                        <span class="text-xs font-bold text-zinc-300 uppercase tracking-wider">Frekans & Güç Kontrolü</span>
+                        <button id="reset-bass" type="button" class="text-[11px] text-zinc-400 hover:text-white transition">Sıfırla</button>
+                    </div>
+
+                    <!-- Bass Seviyesi -->
+                    <div class="studio-panel p-4 rounded-2xl space-y-3">
+                        <div class="flex items-center justify-between">
+                            <div>
+                                <div class="text-xs font-semibold text-white">Bass Gücü (Sub-Bass + Punch)</div>
+                                <div class="text-[10px] text-zinc-400">65 Hz & 110 Hz (Ses kısılmadan güçlendirilir)</div>
+                            </div>
+                            <span id="bass-label" class="mono-font text-sm font-bold text-purple-300">+8.0 dB</span>
+                        </div>
+                        <input id="bass-slider" type="range" min="0" max="24" step="0.5" value="8" class="w-full">
+                        <div class="flex justify-between text-[10px] text-zinc-500 mono-font">
+                            <span>0 dB (Doğal)</span>
+                            <span>+12 dB (Güçlü)</span>
+                            <span class="text-purple-400">+24 dB (Fışkırma)</span>
+                        </div>
+                    </div>
+
+                    <!-- Opsiyonel Tiz Ekleme -->
+                    <div class="studio-panel p-4 rounded-2xl space-y-3">
+                        <div class="flex items-center justify-between">
+                            <label class="flex items-center gap-2.5 cursor-pointer">
+                                <input id="treble-checkbox" type="checkbox" checked class="w-4 h-4 accent-purple-500 rounded">
+                                <div>
+                                    <div class="text-xs font-semibold text-white">Opsiyonel Tiz (Parlaklık)</div>
+                                    <div class="text-[10px] text-zinc-400">6.5 kHz High-Shelf netlik</div>
+                                </div>
+                            </label>
+                            <span id="treble-label" class="mono-font text-xs font-bold text-zinc-200">+2.5 dB</span>
+                        </div>
+                        <div id="treble-slider-box">
+                            <input id="treble-slider" type="range" min="-6" max="14" step="0.5" value="2.5" class="w-full">
+                        </div>
+                    </div>
+                </div>
+
+                <!-- MOD 2 AYARLARI: SLOWED + REVERB -->
+                <div id="controls-slowed" class="hidden space-y-4">
+                    <div class="flex items-center justify-between">
+                        <span class="text-xs font-bold text-zinc-300 uppercase tracking-wider">Hız & Yankı Parametreleri</span>
+                        <button id="reset-slowed" type="button" class="text-[11px] text-zinc-400 hover:text-white transition">Sıfırla</button>
+                    </div>
+
+                    <!-- Yavaşlatma (Ses Kalınlaşmalı) -->
+                    <div class="studio-panel p-4 rounded-2xl space-y-2.5">
+                        <div class="flex items-center justify-between">
+                            <span class="text-xs font-semibold text-white">Yavaşlatma & Ses Kalınlığı</span>
+                            <span id="speed-label" class="mono-font text-sm font-bold text-purple-300">0.84x</span>
+                        </div>
+                        <input id="speed-slider" type="range" min="0.55" max="1.00" step="0.01" value="0.84" class="w-full">
+                        <div class="flex justify-between text-[10px] text-zinc-500 mono-font">
+                            <span>0.55x (Çok Kalın)</span>
+                            <span>0.84x (İdeal)</span>
+                            <span>1.00x (Normal)</span>
+                        </div>
+                    </div>
+
+                    <!-- Reverb Miktarı -->
+                    <div class="studio-panel p-4 rounded-2xl space-y-2.5">
+                        <div class="flex items-center justify-between">
+                            <span class="text-xs font-semibold text-white">Reverb (Yankı) Miktarı</span>
+                            <span id="reverb-mix-label" class="mono-font text-xs font-bold text-purple-300">%45</span>
+                        </div>
+                        <input id="reverb-mix-slider" type="range" min="0" max="100" step="1" value="45" class="w-full">
+                    </div>
+
+                    <!-- Yankı Süresi -->
+                    <div class="studio-panel p-4 rounded-2xl space-y-2.5">
+                        <div class="flex items-center justify-between">
+                            <span class="text-xs font-semibold text-white">Oda Derinliği (Süre)</span>
+                            <span id="reverb-decay-label" class="mono-font text-xs font-bold text-zinc-200">2.8 sn</span>
+                        </div>
+                        <input id="reverb-decay-slider" type="range" min="1.0" max="5.5" step="0.1" value="2.8" class="w-full">
+                    </div>
+                </div>
+
+            </div>
+
+            <!-- Alt Bölüm: Anlık Önizleme Oynatıcı + İndirme Seçenekleri -->
+            <div class="space-y-3.5">
+                <!-- Canlı Oynatıcı -->
+                <div class="studio-panel p-4 rounded-2xl space-y-3">
+                    <div class="flex items-center justify-between gap-2">
+                        <div class="flex items-center gap-3">
+                            <button id="play-toggle-btn" type="button" class="w-10 h-10 rounded-full primary-purple-btn flex items-center justify-center text-white shrink-0">
+                                <svg id="icon-play" class="w-4 h-4 ml-0.5" fill="currentColor" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
+                                <svg id="icon-pause" class="w-4 h-4 hidden" fill="currentColor" viewBox="0 0 24 24"><path d="M6 19h4V5H6v14zm8-14v14h4V5h-4z"/></svg>
+                            </button>
+                            <div>
+                                <div class="text-xs font-semibold text-white">Canlı Önizleme</div>
+                                <div id="bypass-status-text" class="text-[10px] text-purple-300">Efekt Aktif</div>
+                            </div>
+                        </div>
+
+                        <button id="bypass-btn" type="button" class="px-3 py-1.5 rounded-lg bg-purple-500/20 border border-purple-400/40 text-[11px] font-semibold text-purple-200 hover:bg-purple-500/30 transition">
+                            Orijinali Dinle
+                        </button>
+                    </div>
+
+                    <div class="flex items-center gap-2.5">
+                        <span id="time-current" class="mono-font text-[11px] text-zinc-400 w-9 text-right">0:00</span>
+                        <input id="timeline-slider" type="range" min="0" max="100" step="0.1" value="0" class="scrubber flex-1">
+                        <span id="time-total" class="mono-font text-[11px] text-zinc-400 w-9">0:00</span>
+                    </div>
+                </div>
+
+                <!-- İndirme Seçenekleri: WAV, MP3, 320kbps FLAC -->
+                <div class="space-y-2">
+                    <div class="flex items-center justify-between">
+                        <span class="text-xs font-semibold text-zinc-300">Efektli Sesi İndir</span>
+                        <span id="export-progress-label" class="text-[11px] mono-font text-purple-300 hidden">Hazırlanıyor...</span>
+                    </div>
+                    <div class="grid grid-cols-3 gap-2.5">
+                        <button type="button" data-format="wav" class="export-format-btn py-2.5 px-2 rounded-xl bg-white/[0.05] hover:bg-purple-600/30 border border-white/10 hover:border-purple-400/50 text-xs font-bold text-white transition">
+                            WAV
+                        </button>
+                        <button type="button" data-format="mp3" class="export-format-btn py-2.5 px-2 rounded-xl bg-white/[0.05] hover:bg-purple-600/30 border border-white/10 hover:border-purple-400/50 text-xs font-bold text-white transition">
+                            MP3
+                        </button>
+                        <button type="button" data-format="flac" class="export-format-btn py-2.5 px-2 rounded-xl primary-purple-btn border border-white/20 text-xs font-bold text-white transition">
+                            320kbps FLAC
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ===================================================== -->
+        <!-- SAĞ YARI (%50): TAM BOY VISUALIZER SAHNESİ            -->
+        <!-- ===================================================== -->
+        <div id="visualizer-half" class="w-full lg:w-1/2 min-h-[420px] lg:min-h-screen bg-[#040406] relative flex flex-col items-center justify-center p-4 sm:p-8 overflow-hidden transition-transform duration-75">
+            <!-- Sub-Bass Göstergesi (Sadece Bass Modunda Görünür) -->
+            <div id="sub-bass-hud" class="absolute top-6 right-6 z-20 flex items-center gap-2.5 px-3.5 py-2 rounded-2xl bg-black/60 border border-white/10 backdrop-blur-md">
+                <span class="text-[10px] font-semibold uppercase tracking-wider text-zinc-400">Sub-Bass (20-110Hz)</span>
+                <div class="w-20 h-2 rounded-full bg-zinc-800 overflow-hidden">
+                    <div id="sub-bass-meter-bar" class="h-full bg-gradient-to-r from-purple-500 to-fuchsia-400 w-0 transition-all duration-75"></div>
+                </div>
+            </div>
+
+            <div id="canvas-container" class="w-full h-full flex-1 flex items-center justify-center">
+                <canvas id="visualizer-canvas" class="w-full h-full"></canvas>
+            </div>
+        </div>
+
+    </section>
+
+    <!-- Bildirim Alanı -->
+    <div id="toast-box" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 pointer-events-none"></div>
+
+    <script>
+        /**
+         * yivexStudio — Tam Spektrumlu Ses Motoru, Gerçek Sub-Bass Mor İçecek Reaktörü ve STFT Vokal Ayrıştırıcı
+         */
+
+        const state = {
+            screen: 'entry', // 'entry' | 'select' | 'studio'
+            mode: 'bass',    // 'bass' | 'slowed'
+            audioBuffer: null,
+            fileName: '',
+            isPlaying: false,
+            isBypassed: false,
+            pauseOffset: 0,
+            startTime: 0,
+
+            // Mod 1: Bass & Tiz
+            bassDb: 8.0,
+            trebleOn: true,
+            trebleDb: 2.5,
+
+            // Mod 2: Slowed + Reverb
+            rate: 0.84,
+            reverbWet: 0.45,
+            reverbDecay: 2.8
+        };
+
+        // Web Audio API düğümleri
+        let audioCtx = null;
+        let sourceNode = null;
+        let analyserNode = null;
+        let subBassFilterNode = null; // 20Hz-110Hz izolasyonu (Sadece visualizer analizi için)
+        let subAnalyserNode = null;   // Saf sub-bass analizörü
+
+        // Bass & Tiz düğümleri
+        let subBassEq = null;
+        let punchBassEq = null;
+        let trebleEq = null;
+        let softClipper = null;
+        let makeupGain = null;
+
+        // Slowed + Reverb düğümleri
+        let convolverNode = null;
+        let dryGain = null;
+        let wetGain = null;
+
+        // DOM Referansları
+        const screenEntry = document.getElementById('screen-entry');
+        const screenSelect = document.getElementById('screen-select');
+        const screenStudio = document.getElementById('screen-studio');
+        const visualizerHalf = document.getElementById('visualizer-half');
+
+        const landingDropzone = document.getElementById('landing-dropzone');
+        const selectChangeAudioBtn = document.getElementById('select-change-audio-btn');
+        const fileInput = document.getElementById('audio-file-input');
+        const entryBgVideo = document.getElementById('entry-bg-video');
+
+        const selectTrackName = document.getElementById('select-track-name');
+        const studioTrackName = document.getElementById('studio-track-name');
+        const studioModeTitle = document.getElementById('studio-mode-title');
+        const backToSelectBtn = document.getElementById('back-to-select-btn');
+
+        const playToggleBtn = document.getElementById('play-toggle-btn');
+        const iconPlay = document.getElementById('icon-play');
+        const iconPause = document.getElementById('icon-pause');
+        const bypassBtn = document.getElementById('bypass-btn');
+        const bypassStatusText = document.getElementById('bypass-status-text');
+        const timelineSlider = document.getElementById('timeline-slider');
+        const timeCurrent = document.getElementById('time-current');
+        const timeTotal = document.getElementById('time-total');
+
+        const subBassHud = document.getElementById('sub-bass-hud');
+        const subBassMeterBar = document.getElementById('sub-bass-meter-bar');
+        const canvas = document.getElementById('visualizer-canvas');
+        const ctx = canvas.getContext('2d');
+
+        if (entryBgVideo) {
+            entryBgVideo.play().catch(() => {});
+        }
+
+        // --- BİLDİRİM & EKRAN YÖNETİMİ ---
+        function notify(msg, isError = false) {
+            const box = document.getElementById('toast-box');
+            const el = document.createElement('div');
+            el.className = `animate-toast px-4 py-2.5 rounded-xl bg-[#13131b]/95 border ${isError ? 'border-red-500/50' : 'border-purple-400/50'} text-xs text-white shadow-2xl backdrop-blur-md flex items-center gap-2`;
+            el.innerHTML = `<span class="w-2 h-2 rounded-full ${isError ? 'bg-red-400' : 'bg-purple-400'}"></span><span>${msg}</span>`;
+            box.appendChild(el);
+            setTimeout(() => {
+                el.style.opacity = '0';
+                el.style.transition = 'opacity 0.25s ease';
+                setTimeout(() => el.remove(), 260);
+            }, 3000);
+        }
+
+        function switchScreen(target) {
+            state.screen = target;
+            screenEntry.classList.toggle('hidden', target !== 'entry');
+            screenSelect.classList.toggle('hidden', target !== 'select');
+            screenSelect.classList.toggle('flex', target === 'select');
+            screenStudio.classList.toggle('hidden', target !== 'studio');
+            screenStudio.classList.toggle('flex', target === 'studio');
+
+            if (target === 'studio') {
+                resizeCanvas();
+            }
+        }
+
+        function formatSec(s) {
+            if (!isFinite(s) || s < 0) return '0:00';
+            const m = Math.floor(s / 60);
+            const sec = Math.floor(s % 60);
+            return `${m}:${sec < 10 ? '0' : ''}${sec}`;
+        }
+
+        function initAudioContext() {
+            if (!audioCtx) {
+                const AC = window.AudioContext || window.webkitAudioContext;
+                audioCtx = new AC();
+            }
+            if (audioCtx.state === 'suspended') {
+                audioCtx.resume();
+            }
+        }
+
+        // Şeffaf Soft-Clipper Eğrisi (Sesi kısmadan/boğmadan harmonik doygunluk ve tepe koruması sağlar)
+        function createSoftClipCurve(drive = 1.15) {
+            const n = 44100;
+            const curve = new Float32Array(n);
+            const norm = Math.tanh(drive);
+            for (let i = 0; i < n; i++) {
+                const x = (i * 2) / n - 1;
+                curve[i] = Math.tanh(x * drive) / norm;
+            }
+            return curve;
+        }
+
+        function buildImpulse(context, duration = 2.8, decay = 2.3) {
+            const sr = context.sampleRate;
+            const len = Math.floor(sr * duration);
+            const buf = context.createBuffer(2, len, sr);
+            for (let ch = 0; ch < 2; ch++) {
+                const data = buf.getChannelData(ch);
+                for (let i = 0; i < len; i++) {
+                    const env = Math.pow(1 - i / len, decay);
+                    data[i] = (Math.random() * 2 - 1) * env;
+                }
+            }
+            return buf;
+        }
+
+        // --- GERÇEK ZAMANLI SES ZİNCİRİ ---
+        function stopSource() {
+            if (sourceNode) {
+                try {
+                    sourceNode.onended = null;
+                    sourceNode.stop();
+                    sourceNode.disconnect();
+                } catch (e) {}
+                sourceNode = null;
+            }
+        }
+
+        function getActiveRate() {
+            if (state.isBypassed) return 1.0;
+            return state.mode === 'slowed' ? state.rate : 1.0;
+        }
+
+        function getPlaybackPos() {
+            if (!state.audioBuffer) return 0;
+            if (!state.isPlaying || !audioCtx) return state.pauseOffset;
+            const elapsed = (audioCtx.currentTime - state.startTime) * getActiveRate();
+            return Math.min(state.audioBuffer.duration, Math.max(0, elapsed));
+        }
+
+        function attachSubBassAnalyser(source) {
+            // Sadece 20Hz-110Hz aralığını dinleyen saf analizör (Ses çıkışına bağlanmaz, sadece görselleştirme için)
+            subBassFilterNode = audioCtx.createBiquadFilter();
+            subBassFilterNode.type = 'lowpass';
+            subBassFilterNode.frequency.value = 110;
+            subBassFilterNode.Q.value = 0.85;
+
+            subAnalyserNode = audioCtx.createAnalyser();
+            subAnalyserNode.fftSize = 512;
+            subAnalyserNode.smoothingTimeConstant = 0.65;
+
+            source.connect(subBassFilterNode);
+            subBassFilterNode.connect(subAnalyserNode);
+        }
+
+        function startGraph(offset = 0) {
+            if (!state.audioBuffer) return;
+            initAudioContext();
+            stopSource();
+
+            sourceNode = audioCtx.createBufferSource();
+            sourceNode.buffer = state.audioBuffer;
+
+            if ('preservesPitch' in sourceNode) {
+                sourceNode.preservesPitch = false;
+            }
+
+            analyserNode = audioCtx.createAnalyser();
+            analyserNode.fftSize = 512;
+            analyserNode.smoothingTimeConstant = 0.8;
+
+            // Saf sub-bass analizörünü kaynağa bağla
+            attachSubBassAnalyser(sourceNode);
+
+            if (state.isBypassed) {
+                sourceNode.playbackRate.value = 1.0;
+                sourceNode.connect(analyserNode);
+                analyserNode.connect(audioCtx.destination);
+            } else if (state.mode === 'bass') {
+                // DÜZELTİLMİŞ BASS BOOST ZİNCİRİ: Ses kısılması (ducking) olmadan saf güç
+                sourceNode.playbackRate.value = 1.0;
+
+                // 1. Derin Sub-Bass (65 Hz)
+                subBassEq = audioCtx.createBiquadFilter();
+                subBassEq.type = 'lowshelf';
+                subBassEq.frequency.value = 65;
+                subBassEq.gain.value = state.bassDb * 0.82;
+
+                // 2. Vuruş Gücü / Punch (110 Hz)
+                punchBassEq = audioCtx.createBiquadFilter();
+                punchBassEq.type = 'peaking';
+                punchBassEq.frequency.value = 110;
+                punchBassEq.Q.value = 0.9;
+                punchBassEq.gain.value = state.bassDb * 0.42;
+
+                // 3. Opsiyonel Tiz (6.5 kHz)
+                trebleEq = audioCtx.createBiquadFilter();
+                trebleEq.type = 'highshelf';
+                trebleEq.frequency.value = 6500;
+                trebleEq.gain.value = state.trebleOn ? state.trebleDb : 0;
+
+                // 4. Şeffaf Soft-Clipper + Otomatik Kazanç Telafisi (Kompresör gibi sesi kısmaz)
+                softClipper = audioCtx.createWaveShaper();
+                softClipper.curve = createSoftClipCurve(1.1 + (state.bassDb / 24) * 0.65);
+                softClipper.oversample = '2x';
+
+                makeupGain = audioCtx.createGain();
+                makeupGain.gain.value = 1.0 + (state.bassDb / 24) * 0.14;
+
+                sourceNode.connect(subBassEq);
+                subBassEq.connect(punchBassEq);
+                punchBassEq.connect(trebleEq);
+                trebleEq.connect(softClipper);
+                softClipper.connect(makeupGain);
+                makeupGain.connect(analyserNode);
+                analyserNode.connect(audioCtx.destination);
+
+            } else if (state.mode === 'slowed') {
+                sourceNode.playbackRate.value = state.rate;
+
+                convolverNode = audioCtx.createConvolver();
+                convolverNode.buffer = buildImpulse(audioCtx, state.reverbDecay, 2.3);
+
+                dryGain = audioCtx.createGain();
+                wetGain = audioCtx.createGain();
+                dryGain.gain.value = 1 - state.reverbWet * 0.42;
+                wetGain.gain.value = state.reverbWet * 0.88;
+
+                sourceNode.connect(dryGain);
+                dryGain.connect(analyserNode);
+
+                sourceNode.connect(convolverNode);
+                convolverNode.connect(wetGain);
+                wetGain.connect(analyserNode);
+
+                analyserNode.connect(audioCtx.destination);
+            }
+
+            const safePos = Math.max(0, Math.min(offset, sourceNode.buffer.duration - 0.05));
+            state.startTime = audioCtx.currentTime - (safePos / getActiveRate());
+            sourceNode.start(0, safePos);
+            state.isPlaying = true;
+            syncPlayIcon();
+
+            sourceNode.onended = () => {
+                if (state.isPlaying && getPlaybackPos() >= state.audioBuffer.duration - 0.15) {
+                    state.isPlaying = false;
+                    state.pauseOffset = 0;
+                    timelineSlider.value = 0;
+                    timeCurrent.textContent = '0:00';
+                    syncPlayIcon();
+                }
+            };
+        }
+
+        function syncPlayIcon() {
+            iconPlay.classList.toggle('hidden', state.isPlaying);
+            iconPause.classList.toggle('hidden', !state.isPlaying);
+        }
+
+        // --- DOSYA YÜKLEME (EKRAN 1 -> EKRAN 2 GEÇİŞİ) ---
+        async function loadAudioFile(file) {
+            if (!file) return;
+            initAudioContext();
+            notify(`"${file.name}" yükleniyor...`);
+
+            try {
+                const ab = await file.arrayBuffer();
+                const decoded = await audioCtx.decodeAudioData(ab);
+
+                stopSource();
+                state.audioBuffer = decoded;
+                state.fileName = file.name;
+                state.pauseOffset = 0;
+                state.isBypassed = false;
+                state.isPlaying = false;
+                syncPlayIcon();
+
+                selectTrackName.textContent = file.name;
+                studioTrackName.textContent = file.name;
+                timeTotal.textContent = formatSec(decoded.duration);
+                timeCurrent.textContent = '0:00';
+                timelineSlider.max = decoded.duration;
+                timelineSlider.value = 0;
+
+                // Ekran 1'den doğrudan Ekran 2'ye (Sadece Seçim Ekranı) geç
+                switchScreen('select');
+                notify('Ses yüklendi! Bir işlem seçin.');
+            } catch (err) {
+                console.error(err);
+                notify('Ses dosyası okunamadı. Geçerli bir ses dosyası seçin.', true);
+            }
+        }
+
+        landingDropzone.addEventListener('click', () => fileInput.click());
+        selectChangeAudioBtn.addEventListener('click', () => fileInput.click());
+        fileInput.addEventListener('change', (e) => {
+            if (e.target.files.length > 0) loadAudioFile(e.target.files[0]);
+        });
+
+        landingDropzone.addEventListener('dragover', (e) => {
+            e.preventDefault();
+            landingDropzone.classList.add('border-purple-400');
+        });
+        landingDropzone.addEventListener('dragleave', () => {
+            landingDropzone.classList.remove('border-purple-400');
+        });
+        landingDropzone.addEventListener('drop', (e) => {
+            e.preventDefault();
+            landingDropzone.classList.remove('border-purple-400');
+            if (e.dataTransfer.files.length > 0) loadAudioFile(e.dataTransfer.files[0]);
+        });
+
+        // --- EKRAN 2 -> EKRAN 3 (MOD SEÇİMİ & GERİ DÖNÜŞ) ---
+        const modeTitles = {
+            bass: '1. Bass Boost & Tiz',
+            slowed: '2. Slowed + Reverb'
+        };
+
+        document.querySelectorAll('[data-select-mode]').forEach(card => {
+            card.addEventListener('click', () => {
+                const chosen = card.dataset.selectMode;
+                state.mode = chosen;
+                state.isBypassed = false;
+                resetBypassUI();
+
+                studioModeTitle.textContent = modeTitles[chosen];
+                document.getElementById('controls-bass').classList.toggle('hidden', chosen !== 'bass');
+                document.getElementById('controls-slowed').classList.toggle('hidden', chosen !== 'slowed');
+                subBassHud.classList.toggle('hidden', chosen !== 'bass');
+
+                switchScreen('studio');
+                startGraph(state.pauseOffset);
+            });
+        });
+
+        backToSelectBtn.addEventListener('click', () => {
+            if (state.isPlaying) {
+                state.pauseOffset = getPlaybackPos();
+                stopSource();
+                state.isPlaying = false;
+                syncPlayIcon();
+            }
+            visualizerHalf.style.transform = 'translate(0px, 0px)';
+            switchScreen('select');
+        });
+
+        // Oynat / Duraklat & Bypass
+        playToggleBtn.addEventListener('click', () => {
+            if (!state.audioBuffer) return;
+            if (state.isPlaying) {
+                state.pauseOffset = getPlaybackPos();
+                stopSource();
+                state.isPlaying = false;
+                syncPlayIcon();
+            } else {
+                startGraph(state.pauseOffset);
+            }
+        });
+
+        function resetBypassUI() {
+            bypassStatusText.textContent = 'Efekt Aktif';
+            bypassStatusText.className = 'text-[10px] text-purple-300';
+            bypassBtn.textContent = 'Orijinali Dinle';
+            bypassBtn.className = 'px-3 py-1.5 rounded-lg bg-purple-500/20 border border-purple-400/40 text-[11px] font-semibold text-purple-200 hover:bg-purple-500/30 transition';
+        }
+
+        bypassBtn.addEventListener('click', () => {
+            if (!state.audioBuffer) return;
+            if (state.isPlaying) state.pauseOffset = getPlaybackPos();
+            state.isBypassed = !state.isBypassed;
+
+            if (state.isBypassed) {
+                bypassStatusText.textContent = 'Orijinal Ses (Efektsiz)';
+                bypassStatusText.className = 'text-[10px] text-zinc-400';
+                bypassBtn.textContent = 'Efekte Dön';
+                bypassBtn.className = 'px-3 py-1.5 rounded-lg bg-white/10 border border-white/20 text-[11px] font-semibold text-white transition';
+            } else {
+                resetBypassUI();
+            }
+
+            if (state.isPlaying) startGraph(state.pauseOffset);
+        });
+
+        timelineSlider.addEventListener('input', (e) => {
+            const pos = parseFloat(e.target.value);
+            state.pauseOffset = pos;
+            timeCurrent.textContent = formatSec(pos);
+            if (state.isPlaying) startGraph(pos);
+        });
+
+        // --- MOD 1 KONTROLLERİ (BASS & TİZ) ---
+        const bassSlider = document.getElementById('bass-slider');
+        const bassLabel = document.getElementById('bass-label');
+        const trebleCheckbox = document.getElementById('treble-checkbox');
+        const trebleSlider = document.getElementById('treble-slider');
+        const trebleLabel = document.getElementById('treble-label');
+        const trebleSliderBox = document.getElementById('treble-slider-box');
+
+        function syncBassControls() {
+            bassSlider.value = state.bassDb;
+            bassLabel.textContent = `+${state.bassDb.toFixed(1)} dB`;
+            if (subBassEq && punchBassEq && audioCtx) {
+                subBassEq.gain.setTargetAtTime(state.bassDb * 0.82, audioCtx.currentTime, 0.02);
+                punchBassEq.gain.setTargetAtTime(state.bassDb * 0.42, audioCtx.currentTime, 0.02);
+            }
+            if (softClipper) {
+                softClipper.curve = createSoftClipCurve(1.1 + (state.bassDb / 24) * 0.65);
+            }
+            if (makeupGain && audioCtx) {
+                makeupGain.gain.setTargetAtTime(1.0 + (state.bassDb / 24) * 0.14, audioCtx.currentTime, 0.02);
+            }
+        }
+
+        function syncTrebleControls() {
+            trebleCheckbox.checked = state.trebleOn;
+            trebleSlider.value = state.trebleDb;
+            trebleSlider.disabled = !state.trebleOn;
+            trebleSliderBox.style.opacity = state.trebleOn ? '1' : '0.35';
+            trebleLabel.textContent = state.trebleOn
+                ? `${state.trebleDb >= 0 ? '+' : ''}${state.trebleDb.toFixed(1)} dB`
+                : 'Kapalı';
+            if (trebleEq && audioCtx) {
+                trebleEq.gain.setTargetAtTime(state.trebleOn ? state.trebleDb : 0, audioCtx.currentTime, 0.02);
+            }
+        }
+
+        bassSlider.addEventListener('input', (e) => {
+            state.bassDb = parseFloat(e.target.value);
+            syncBassControls();
+        });
+        trebleCheckbox.addEventListener('change', (e) => {
+            state.trebleOn = e.target.checked;
+            syncTrebleControls();
+        });
+        trebleSlider.addEventListener('input', (e) => {
+            state.trebleDb = parseFloat(e.target.value);
+            syncTrebleControls();
+        });
+        document.getElementById('reset-bass').addEventListener('click', () => {
+            state.bassDb = 0;
+            state.trebleDb = 0;
+            syncBassControls();
+            syncTrebleControls();
+        });
+
+        // --- MOD 2 KONTROLLERİ (SLOWED + REVERB) ---
+        const speedSlider = document.getElementById('speed-slider');
+        const speedLabel = document.getElementById('speed-label');
+        const reverbMixSlider = document.getElementById('reverb-mix-slider');
+        const reverbMixLabel = document.getElementById('reverb-mix-label');
+        const reverbDecaySlider = document.getElementById('reverb-decay-slider');
+        const reverbDecayLabel = document.getElementById('reverb-decay-label');
+
+        speedSlider.addEventListener('input', (e) => {
+            if (state.isPlaying) state.pauseOffset = getPlaybackPos();
+            state.rate = parseFloat(e.target.value);
+            speedLabel.textContent = `${state.rate.toFixed(2)}x`;
+            if (sourceNode && audioCtx && state.mode === 'slowed' && !state.isBypassed) {
+                sourceNode.playbackRate.setTargetAtTime(state.rate, audioCtx.currentTime, 0.02);
+                state.startTime = audioCtx.currentTime - (state.pauseOffset / state.rate);
+            }
+        });
+
+        reverbMixSlider.addEventListener('input', (e) => {
+            const val = parseInt(e.target.value, 10);
+            state.reverbWet = val / 100;
+            reverbMixLabel.textContent = `%${val}`;
+            if (dryGain && wetGain && audioCtx) {
+                dryGain.gain.setTargetAtTime(1 - state.reverbWet * 0.42, audioCtx.currentTime, 0.03);
+                wetGain.gain.setTargetAtTime(state.reverbWet * 0.88, audioCtx.currentTime, 0.03);
+            }
+        });
+
+        reverbDecaySlider.addEventListener('input', (e) => {
+            state.reverbDecay = parseFloat(e.target.value);
+            reverbDecayLabel.textContent = `${state.reverbDecay.toFixed(1)} sn`;
+            if (convolverNode && audioCtx && state.mode === 'slowed') {
+                convolverNode.buffer = buildImpulse(audioCtx, state.reverbDecay, 2.3);
+            }
+        });
+
+        document.getElementById('reset-slowed').addEventListener('click', () => {
+            state.rate = 0.84;
+            state.reverbWet = 0.45;
+            state.reverbDecay = 2.8;
+            speedSlider.value = 0.84;
+            speedLabel.textContent = '0.84x';
+            reverbMixSlider.value = 45;
+            reverbMixLabel.textContent = '%45';
+            reverbDecaySlider.value = 2.8;
+            reverbDecayLabel.textContent = '2.8 sn';
+            if (state.isPlaying && state.mode === 'slowed') startGraph(getPlaybackPos());
+        });
+
+        // =========================================================================
+        // OFFLINE RENDER & ÇOKLU FORMAT DIŞA AKTARMA (WAV, MP3, 320kbps FLAC)
+        // =========================================================================
+        async function renderOfflineBuffer() {
+            const src = state.audioBuffer;
+            const sr = src.sampleRate;
+
+            const rate = state.mode === 'slowed' ? state.rate : 1.0;
+            const tail = state.mode === 'slowed' ? state.reverbDecay : 0.1;
+            const outLen = Math.ceil((src.length / rate) + sr * tail);
+
+            const offline = new OfflineAudioContext(2, outLen, sr);
+            const offSrc = offline.createBufferSource();
+            offSrc.buffer = src;
+            if ('preservesPitch' in offSrc) offSrc.preservesPitch = false;
+
+            if (state.mode === 'bass') {
+                const subEq = offline.createBiquadFilter();
+                subEq.type = 'lowshelf';
+                subEq.frequency.value = 65;
+                subEq.gain.value = state.bassDb * 0.82;
+
+                const punchEq = offline.createBiquadFilter();
+                punchEq.type = 'peaking';
+                punchEq.frequency.value = 110;
+                punchEq.Q.value = 0.9;
+                punchEq.gain.value = state.bassDb * 0.42;
+
+                const trebEq = offline.createBiquadFilter();
+                trebEq.type = 'highshelf';
+                trebEq.frequency.value = 6500;
+                trebEq.gain.value = state.trebleOn ? state.trebleDb : 0;
+
+                const clipper = offline.createWaveShaper();
+                clipper.curve = createSoftClipCurve(1.1 + (state.bassDb / 24) * 0.65);
+                clipper.oversample = '2x';
+
+                const gain = offline.createGain();
+                gain.gain.value = 1.0 + (state.bassDb / 24) * 0.14;
+
+                offSrc.connect(subEq);
+                subEq.connect(punchEq);
+                punchEq.connect(trebEq);
+                trebEq.connect(clipper);
+                clipper.connect(gain);
+                gain.connect(offline.destination);
+            } else if (state.mode === 'slowed') {
+                offSrc.playbackRate.value = state.rate;
+
+                const conv = offline.createConvolver();
+                conv.buffer = buildImpulse(offline, state.reverbDecay, 2.3);
+
+                const dry = offline.createGain();
+                const wet = offline.createGain();
+                dry.gain.value = 1 - state.reverbWet * 0.42;
+                wet.gain.value = state.reverbWet * 0.88;
+
+                offSrc.connect(dry);
+                dry.connect(offline.destination);
+                offSrc.connect(conv);
+                conv.connect(wet);
+                wet.connect(offline.destination);
+            }
+
+            offSrc.start(0);
+            return await offline.startRendering();
+        }
+
+        function encodeWavBlob(buffer) {
+            const numCh = buffer.numberOfChannels;
+            const sr = buffer.sampleRate;
+            const samples = buffer.length;
+            const blockAlign = numCh * 2;
+            const dataSize = samples * blockAlign;
+            const ab = new ArrayBuffer(44 + dataSize);
+            const v = new DataView(ab);
+
+            const writeStr = (off, str) => {
+                for (let i = 0; i < str.length; i++) v.setUint8(off + i, str.charCodeAt(i));
+            };
+
+            writeStr(0, 'RIFF');
+            v.setUint32(4, 36 + dataSize, true);
+            writeStr(8, 'WAVE');
+            writeStr(12, 'fmt ');
+            v.setUint32(16, 16, true);
+            v.setUint16(20, 1, true);
+            v.setUint16(22, numCh, true);
+            v.setUint32(24, sr, true);
+            v.setUint32(28, sr * blockAlign, true);
+            v.setUint16(32, blockAlign, true);
+            v.setUint16(34, 16, true);
+            writeStr(36, 'data');
+            v.setUint32(40, dataSize, true);
+
+            const ch0 = buffer.getChannelData(0);
+            const ch1 = numCh > 1 ? buffer.getChannelData(1) : ch0;
+            let off = 44;
+            for (let i = 0; i < samples; i++) {
+                const s0 = Math.max(-1, Math.min(1, ch0[i]));
+                const s1 = Math.max(-1, Math.min(1, ch1[i]));
+                v.setInt16(off, s0 < 0 ? s0 * 0x8000 : s0 * 0x7FFF, true);
+                v.setInt16(off + 2, s1 < 0 ? s1 * 0x8000 : s1 * 0x7FFF, true);
+                off += 4;
+            }
+            return new Blob([ab], { type: 'audio/wav' });
+        }
+
+        function encodeMp3Blob(buffer) {
+            if (typeof lamejs === 'undefined') throw new Error('MP3 kodlayıcı yüklenemedi.');
+            const sr = buffer.sampleRate;
+            const mp3Encoder = new lamejs.Mp3Encoder(2, sr, 320);
+            const left = buffer.getChannelData(0);
+            const right = buffer.numberOfChannels > 1 ? buffer.getChannelData(1) : left;
+            const len = left.length;
+
+            const left16 = new Int16Array(len);
+            const right16 = new Int16Array(len);
+            for (let i = 0; i < len; i++) {
+                const l = Math.max(-1, Math.min(1, left[i]));
+                const r = Math.max(-1, Math.min(1, right[i]));
+                left16[i] = l < 0 ? l * 0x8000 : l * 0x7FFF;
+                right16[i] = r < 0 ? r * 0x8000 : r * 0x7FFF;
+            }
+
+            const mp3Data = [];
+            const chunkSize = 1152;
+            for (let i = 0; i < len; i += chunkSize) {
+                const buf = mp3Encoder.encodeBuffer(
+                    left16.subarray(i, i + chunkSize),
+                    right16.subarray(i, i + chunkSize)
+                );
+                if (buf.length > 0) mp3Data.push(buf);
+            }
+            const endBuf = mp3Encoder.flush();
+            if (endBuf.length > 0) mp3Data.push(endBuf);
+
+            return new Blob(mp3Data, { type: 'audio/mp3' });
+        }
+
+        function encodeFlacBlob(buffer) {
+            const sr = buffer.sampleRate;
+            const numCh = 2;
+            const bps = 16;
+            const totalSamples = buffer.length;
+            const ch0 = buffer.getChannelData(0);
+            const ch1 = buffer.numberOfChannels > 1 ? buffer.getChannelData(1) : ch0;
+
+            const chunks = [];
+            const pushBytes = (arr) => chunks.push(new Uint8Array(arr));
+
+            pushBytes([0x66, 0x4C, 0x61, 0x43]); // "fLaC"
+
+            const blockSize = 4096;
+            const streamInfo = new Uint8Array(38);
+            streamInfo[0] = 0x80;
+            streamInfo[3] = 0x22;
+            streamInfo[4] = (blockSize >> 8) & 0xFF;
+            streamInfo[5] = blockSize & 0xFF;
+            streamInfo[6] = (blockSize >> 8) & 0xFF;
+            streamInfo[7] = blockSize & 0xFF;
+
+            const srVal = sr & 0xFFFFF;
+            const chVal = (numCh - 1) & 0x07;
+            const bpsVal = (bps - 1) & 0x1F;
+            const totHi = Math.floor(totalSamples / 0x100000000) & 0x0F;
+            const totLo = totalSamples >>> 0;
+
+            streamInfo[14] = (srVal >> 12) & 0xFF;
+            streamInfo[15] = (srVal >> 4) & 0xFF;
+            streamInfo[16] = ((srVal & 0x0F) << 4) | (chVal << 1) | ((bpsVal >> 4) & 0x01);
+            streamInfo[17] = ((bpsVal & 0x0F) << 4) | totHi;
+            streamInfo[18] = (totLo >>> 24) & 0xFF;
+            streamInfo[19] = (totLo >>> 16) & 0xFF;
+            streamInfo[20] = (totLo >>> 8) & 0xFF;
+            streamInfo[21] = totLo & 0xFF;
+            pushBytes(streamInfo);
+
+            function calcCrc8(data, len) {
+                let crc = 0;
+                for (let i = 0; i < len; i++) {
+                    crc ^= data[i];
+                    for (let b = 0; b < 8; b++) {
+                        crc = (crc & 0x80) ? ((crc << 1) ^ 0x07) : (crc << 1);
+                        crc &= 0xFF;
+                    }
+                }
+                return crc;
+            }
+
+            function calcCrc16(arrays) {
+                let crc = 0;
+                for (const arr of arrays) {
+                    for (let i = 0; i < arr.length; i++) {
+                        crc ^= (arr[i] << 8);
+                        for (let b = 0; b < 8; b++) {
+                            crc = (crc & 0x8000) ? ((crc << 1) ^ 0x8005) : (crc << 1);
+                            crc &= 0xFFFF;
+                        }
+                    }
+                }
+                return crc;
+            }
+
+            function encodeUtf8Number(num) {
+                if (num < 0x80) return [num];
+                if (num < 0x800) return [0xC0 | (num >> 6), 0x80 | (num & 0x3F)];
+                if (num < 0x10000) return [0xE0 | (num >> 12), 0x80 | ((num >> 6) & 0x3F), 0x80 | (num & 0x3F)];
+                if (num < 0x200000) return [0xF0 | (num >> 18), 0x80 | ((num >> 12) & 0x3F), 0x80 | ((num >> 6) & 0x3F), 0x80 | (num & 0x3F)];
+                return [0xF8 | Math.floor(num / 0x1000000), 0x80 | ((num >> 18) & 0x3F), 0x80 | ((num >> 12) & 0x3F), 0x80 | ((num >> 6) & 0x3F), 0x80 | (num & 0x3F)];
+            }
+
+            const srCodes = { 88200: 1, 176400: 2, 192000: 3, 8000: 4, 16000: 5, 22050: 6, 24000: 7, 32000: 8, 44100: 9, 48000: 10, 96000: 11 };
+            const srCode = srCodes[sr] || 0;
+
+            let frameIndex = 0;
+            for (let offset = 0; offset < totalSamples; offset += blockSize) {
+                const count = Math.min(blockSize, totalSamples - offset);
+                const isFixedBlock = (count === 4096);
+                const bsCode = isFixedBlock ? 0x0C : 0x07;
+
+                const utf8Frame = encodeUtf8Number(frameIndex);
+                const headerBytes = [
+                    0xFF, 0xF8,
+                    (bsCode << 4) | srCode,
+                    (0x01 << 4) | (0x04 << 1) | 0x00,
+                    ...utf8Frame
+                ];
+
+                if (!isFixedBlock) {
+                    const cMinus1 = count - 1;
+                    headerBytes.push((cMinus1 >> 8) & 0xFF, cMinus1 & 0xFF);
+                }
+
+                const headerArr = new Uint8Array(headerBytes.length + 1);
+                headerArr.set(headerBytes, 0);
+                headerArr[headerBytes.length] = calcCrc8(headerArr, headerBytes.length);
+
+                const sub0 = new Uint8Array(1 + count * 2);
+                const sub1 = new Uint8Array(1 + count * 2);
+                sub0[0] = 0x02;
+                sub1[0] = 0x02;
+
+                for (let i = 0; i < count; i++) {
+                    const s0 = Math.max(-1, Math.min(1, ch0[offset + i]));
+                    const s1 = Math.max(-1, Math.min(1, ch1[offset + i]));
+                    const i0 = s0 < 0 ? Math.round(s0 * 0x8000) : Math.round(s0 * 0x7FFF);
+                    const i1 = s1 < 0 ? Math.round(s1 * 0x8000) : Math.round(s1 * 0x7FFF);
+
+                    sub0[1 + i * 2] = (i0 >> 8) & 0xFF;
+                    sub0[2 + i * 2] = i0 & 0xFF;
+                    sub1[1 + i * 2] = (i1 >> 8) & 0xFF;
+                    sub1[2 + i * 2] = i1 & 0xFF;
+                }
+
+                const crc16 = calcCrc16([headerArr, sub0, sub1]);
+                const footerArr = new Uint8Array([(crc16 >> 8) & 0xFF, crc16 & 0xFF]);
+
+                chunks.push(headerArr, sub0, sub1, footerArr);
+                frameIndex++;
+            }
+
+            return new Blob(chunks, { type: 'audio/flac' });
+        }
+
+        document.querySelectorAll('.export-format-btn').forEach(btn => {
+            btn.addEventListener('click', async () => {
+                if (!state.audioBuffer) return;
+                const fmt = btn.dataset.format;
+                const progressLabel = document.getElementById('export-progress-label');
+
+                document.querySelectorAll('.export-format-btn').forEach(b => b.disabled = true);
+                progressLabel.classList.remove('hidden');
+                progressLabel.textContent = `${fmt.toUpperCase()} hazırlanıyor...`;
+
+                try {
+                    await new Promise(r => setTimeout(r, 40));
+                    const rendered = await renderOfflineBuffer();
+
+                    let blob = null;
+                    if (fmt === 'wav') blob = encodeWavBlob(rendered);
+                    else if (fmt === 'mp3') blob = encodeMp3Blob(rendered);
+                    else if (fmt === 'flac') blob = encodeFlacBlob(rendered);
+
+                    const baseName = state.fileName.replace(/\.[^/.]+$/, '');
+                    const suffix = state.mode === 'bass' ? 'BassBoost' : 'SlowedReverb';
+                    const qualityTag = fmt === 'flac' ? '_320kbps' : '';
+
+                    const url = URL.createObjectURL(blob);
+                    const a = document.createElement('a');
+                    a.href = url;
+                    a.download = `${baseName}_${suffix}${qualityTag}_yivexStudio.${fmt}`;
+                    document.body.appendChild(a);
+                    a.click();
+                    a.remove();
+                    setTimeout(() => URL.revokeObjectURL(url), 5000);
+
+                    notify(`${fmt.toUpperCase()} dosyası indirildi!`);
+                } catch (err) {
+                    console.error(err);
+                    notify('Dosya oluşturulurken hata meydana geldi.', true);
+                } finally {
+                    document.querySelectorAll('.export-format-btn').forEach(b => b.disabled = false);
+                    progressLabel.classList.add('hidden');
+                }
+            });
+        });
+
+        // =========================================================================
+        // SAĞ YARI VISUALIZER & GERÇEK SUB-BASS MOR İÇECEK REAKTÖRÜ
+        // =========================================================================
+        function resizeCanvas() {
+            const container = document.getElementById('canvas-container');
+            if (!container) return;
+            const rect = container.getBoundingClientRect();
+            const dpr = window.devicePixelRatio || 1;
+            canvas.width = Math.max(280, rect.width) * dpr;
+            canvas.height = Math.max(280, rect.height) * dpr;
+            ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        }
+        window.addEventListener('resize', resizeCanvas);
+
+        const splashes = [];
+        const groundDroplets = [];
+        let phase = 0;
+        let prevSubEnergy = 0;
+        let splashCooldown = 0;
+
+        function emitPurpleSplashes(cx, rimY, rimHalfW, kickPower) {
+            const count = Math.min(22, Math.floor(kickPower * 15) + 7);
+            for (let i = 0; i < count; i++) {
+                const offsetX = (Math.random() - 0.5) * rimHalfW * 1.7;
+                splashes.push({
+                    x: cx + offsetX,
+                    y: rimY + 2,
+                    vx: offsetX * 0.11 + (Math.random() - 0.5) * 6.2,
+                    vy: -(Math.random() * 9.5 + 5.8 * kickPower),
+                    r: Math.random() * 5.2 + 2.6,
+                    alpha: 1.0,
+                    color: Math.random() > 0.3 ? '#a855f7' : '#e9d5ff'
+                });
+            }
+        }
+
+        function spawnGroundDroplet(x, groundY, kickPower) {
+            groundDroplets.push({
+                x: x + (Math.random() - 0.5) * 14,
+                y: groundY + (Math.random() - 0.5) * 4,
+                rx: Math.random() * 7.5 + 4.5,
+                ry: Math.random() * 2.4 + 1.4,
+                alpha: 0.92,
+                fadeSpeed: 0.045 + Math.random() * 0.035, // Hızlıca kaybolur
+                color: Math.random() > 0.25 ? '#9333ea' : '#d8b4fe'
+            });
+        }
+
+        function drawPurpleCupVisualizer(w, h, realSubEnergy) {
+            ctx.clearRect(0, 0, w, h);
+
+            // Sub-bass göstergesini güncelle
+            const meterPct = Math.min(100, Math.round(realSubEnergy * 100));
+            subBassMeterBar.style.width = `${meterPct}%`;
+
+            // Gerçek sub-bass vuruş farkı (Transient Kick Detection)
+            const bassKickDelta = Math.max(0, realSubEnergy - prevSubEnergy);
+            prevSubEnergy = prevSubEnergy * 0.68 + realSubEnergy * 0.32;
+            if (splashCooldown > 0) splashCooldown--;
+
+            const boostFactor = state.bassDb / 24; // 0.0 - 1.0 arası kullanıcı bass ayarı
+            const isActive = state.isPlaying && !state.isBypassed;
+
+            // Şarkıda bass yoksa (realSubEnergy < 0.28) içecek sakin kalır!
+            const effectiveWaveEnergy = isActive
+                ? Math.max(0, realSubEnergy - 0.18) * (0.55 + boostFactor * 0.85)
+                : 0;
+
+            // SADECE HEM BASS AYARI YÜKSEKSE (>= +12 dB) HEM DE GERÇEK SUB-BASS VURUŞU VARSA FIŞKIRMA & SHAKE
+            const isHeavySubHit = isActive &&
+                                  boostFactor >= 0.5 &&
+                                  realSubEnergy > 0.64 &&
+                                  (bassKickDelta > 0.045 || realSubEnergy > 0.78);
+
+            if (isHeavySubHit) {
+                const shakeMag = (realSubEnergy - 0.55) * boostFactor * 22;
+                const dx = (Math.random() - 0.5) * shakeMag;
+                const dy = (Math.random() - 0.5) * shakeMag;
+                visualizerHalf.style.transform = `translate(${dx.toFixed(1)}px, ${dy.toFixed(1)}px)`;
+
+                if (splashCooldown === 0) {
+                    const cx = w / 2;
+                    const cy = h * 0.54;
+                    const cupH = Math.min(h * 0.56, 230);
+                    const topHalfW = cupH * 0.36;
+                    const topY = cy - cupH * 0.45;
+                    emitPurpleSplashes(cx, topY, topHalfW, realSubEnergy * (0.75 + boostFactor * 0.75));
+                    splashCooldown = 3; // Daha sık ve belirgin fışkırma
+                }
+            } else {
+                visualizerHalf.style.transform = 'translate(0px, 0px)';
+            }
+
+            const cx = w / 2;
+            const cy = h * 0.54;
+            const cupH = Math.min(h * 0.56, 230);
+            const topHalfW = cupH * 0.36;
+            const botHalfW = cupH * 0.25;
+
+            const bounce = isActive ? -Math.max(0, realSubEnergy - 0.3) * 10 * (0.4 + boostFactor * 0.6) : 0;
+            const topY = cy - cupH * 0.45 + bounce;
+            const botY = cy + cupH * 0.55 + bounce;
+            const groundY = Math.min(h - 14, botY + 26);
+
+            // Arka plan mor aura (Sub-bass ile nefes alır)
+            const auraR = cupH * (0.68 + effectiveWaveEnergy * 0.42);
+            const bgAura = ctx.createRadialGradient(cx, cy, 8, cx, cy, auraR);
+            bgAura.addColorStop(0, `rgba(147, 51, 234, ${0.12 + effectiveWaveEnergy * 0.35})`);
+            bgAura.addColorStop(1, 'rgba(4, 4, 6, 0)');
+            ctx.fillStyle = bgAura;
+            ctx.beginPath();
+            ctx.arc(cx, cy, auraR, 0, Math.PI * 2);
+            ctx.fill();
+
+            // Yerde Oluşan ve Hızla Kaybolan Mor İçecek Damlacıkları
+            for (let i = groundDroplets.length - 1; i >= 0; i--) {
+                const d = groundDroplets[i];
+                d.alpha -= d.fadeSpeed;
+                d.rx += 0.14;
+                if (d.alpha <= 0) {
+                    groundDroplets.splice(i, 1);
+                    continue;
+                }
+                ctx.save();
+                ctx.globalAlpha = Math.max(0, d.alpha);
+                ctx.fillStyle = d.color;
+                ctx.shadowColor = '#a855f7';
+                ctx.shadowBlur = 8;
+                ctx.beginPath();
+                ctx.ellipse(d.x, d.y, d.rx, d.ry, 0, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.restore();
+            }
+
+            // Karton Bardak İç Yüzeyi
+            ctx.save();
+            ctx.beginPath();
+            ctx.moveTo(cx - topHalfW, topY);
+            ctx.lineTo(cx + topHalfW, topY);
+            ctx.lineTo(cx + botHalfW, botY);
+            ctx.lineTo(cx - botHalfW, botY);
+            ctx.closePath();
+            ctx.fillStyle = '#d4d4df';
+            ctx.fill();
+            ctx.clip();
+
+            // Mor İçecek Seviyesi & Gerçek Sub-Bass Dalgalanması
+            const baseFill = 0.64 + boostFactor * 0.14;
+            const dynamicRise = effectiveWaveEnergy * 0.18;
+            const liquidY = botY - cupH * Math.min(0.97, baseFill + dynamicRise);
+
+            phase += 0.045 + effectiveWaveEnergy * 0.24;
+            const waveAmp = 1.8 + effectiveWaveEnergy * 22;
+
+            const liqGrad = ctx.createLinearGradient(cx, liquidY - 15, cx, botY);
+            liqGrad.addColorStop(0, '#d8b4fe');
+            liqGrad.addColorStop(0.32, '#9333ea');
+            liqGrad.addColorStop(1, '#3b0764');
+
+            ctx.fillStyle = liqGrad;
+            ctx.beginPath();
+            ctx.moveTo(cx - topHalfW - 10, botY + 10);
+            for (let x = cx - topHalfW - 5; x <= cx + topHalfW + 5; x += 4) {
+                const nx = (x - cx) / topHalfW;
+                const yWave = Math.sin(nx * 4.2 + phase) * waveAmp +
+                              Math.cos(nx * 6.8 - phase * 1.25) * (waveAmp * 0.35);
+                ctx.lineTo(x, liquidY + yWave);
+            }
+            ctx.lineTo(cx + topHalfW + 10, botY + 10);
+            ctx.closePath();
+            ctx.fill();
+
+            // Yüzen Buz Küpleri
+            for (let k = -1; k <= 1; k += 2) {
+                const ix = cx + k * (topHalfW * 0.34);
+                const iy = liquidY + Math.sin(k * 2.1 + phase) * (waveAmp * 0.75) + 6;
+                ctx.save();
+                ctx.translate(ix, iy);
+                ctx.rotate(Math.sin(phase * 0.45 + k) * (0.12 + effectiveWaveEnergy * 0.25));
+                ctx.fillStyle = 'rgba(255, 255, 255, 0.3)';
+                ctx.strokeStyle = 'rgba(255, 255, 255, 0.65)';
+                ctx.lineWidth = 1.2;
+                ctx.beginPath();
+                ctx.roundRect(-11, -11, 22, 22, 5);
+                ctx.fill();
+                ctx.stroke();
+                ctx.restore();
+            }
+
+            ctx.restore();
+
+            // Karton Bardak Dış Duvarı
+            const wallGrad = ctx.createLinearGradient(cx - topHalfW, topY, cx + topHalfW, topY);
+            wallGrad.addColorStop(0, 'rgba(244, 244, 250, 0.86)');
+            wallGrad.addColorStop(0.5, 'rgba(255, 255, 255, 0.48)');
+            wallGrad.addColorStop(1, 'rgba(212, 212, 226, 0.86)');
+
+            ctx.beginPath();
+            ctx.moveTo(cx - topHalfW, topY);
+            ctx.lineTo(cx + topHalfW, topY);
+            ctx.lineTo(cx + botHalfW, botY);
+            ctx.lineTo(cx - botHalfW, botY);
+            ctx.closePath();
+            ctx.fillStyle = wallGrad;
+            ctx.fill();
+            ctx.lineWidth = 2;
+            ctx.strokeStyle = 'rgba(255, 255, 255, 0.85)';
+            ctx.stroke();
+
+            // Üst Dudak Kıvrımı
+            ctx.beginPath();
+            ctx.roundRect(cx - topHalfW - 4, topY - 5, (topHalfW + 4) * 2, 10, 5);
+            ctx.fillStyle = '#ffffff';
+            ctx.fill();
+            ctx.strokeStyle = '#d4d4df';
+            ctx.lineWidth = 1.4;
+            ctx.stroke();
+
+            // Fışkıran Mor Damlalar (Yere düşünce damlacık bırakır)
+            for (let i = splashes.length - 1; i >= 0; i--) {
+                const p = splashes[i];
+                p.x += p.vx;
+                p.y += p.vy;
+                p.vy += 0.44;
+                p.alpha -= 0.024;
+
+                if (p.y >= groundY) {
+                    spawnGroundDroplet(p.x, groundY, realSubEnergy);
+                    splashes.splice(i, 1);
+                    continue;
+                }
+
+                if (p.alpha <= 0 || p.y > h) {
+                    splashes.splice(i, 1);
+                    continue;
+                }
+
+                ctx.save();
+                ctx.globalAlpha = Math.max(0, p.alpha);
+                ctx.fillStyle = p.color;
+                ctx.shadowColor = '#c084fc';
+                ctx.shadowBlur = 12;
+                ctx.beginPath();
+                ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.restore();
+            }
+        }
+
+        // Mod 2 (Slowed) için Sade Visualizer
+        function drawCleanVisualizer(w, h, freqData, timeData) {
+            ctx.clearRect(0, 0, w, h);
+
+            const cx = w / 2;
+            const cy = h / 2;
+
+            let energy = 0;
+            if (freqData) {
+                for (let i = 0; i < 42; i++) energy += freqData[i];
+                energy /= (42 * 255);
+            }
+
+            const glowR = 60 + energy * 55;
+            const gradBg = ctx.createRadialGradient(cx, cy, 4, cx, cy, glowR * 2.2);
+            gradBg.addColorStop(0, 'rgba(168, 85, 247, 0.22)');
+            gradBg.addColorStop(1, 'rgba(4, 4, 6, 0)');
+            ctx.fillStyle = gradBg;
+            ctx.beginPath();
+            ctx.arc(cx, cy, glowR * 2.2, 0, Math.PI * 2);
+            ctx.fill();
+
+            const bars = 44;
+            const spanW = w * 0.80;
+            const step = spanW / bars;
+            const barW = Math.max(3, step * 0.52);
+            const startX = (w - spanW) / 2;
+
+            for (let i = 0; i < bars; i++) {
+                const dist = Math.abs(i - bars / 2);
+                const bin = Math.floor((dist / (bars / 2)) * 72);
+                const val = (state.isPlaying && freqData)
+                    ? freqData[bin] / 255
+                    : 0.05 + Math.sin(Date.now() * 0.0025 + i * 0.3) * 0.025;
+
+                const barH = Math.max(6, val * (h * 0.55));
+                const x = startX + i * step;
+                const y = cy - barH / 2;
+
+                const barGrad = ctx.createLinearGradient(x, y, x, y + barH);
+                barGrad.addColorStop(0, '#e9d5ff');
+                barGrad.addColorStop(0.5, '#a855f7');
+                barGrad.addColorStop(1, '#6b21a8');
+
+                ctx.fillStyle = barGrad;
+                ctx.beginPath();
+                ctx.roundRect(x, y, barW, barH, 999);
+                ctx.fill();
+            }
+
+            if (state.isPlaying && timeData) {
+                ctx.beginPath();
+                ctx.strokeStyle = 'rgba(255, 255, 255, 0.42)';
+                ctx.lineWidth = 1.5;
+                const slice = (w * 0.82) / timeData.length;
+                let wx = w * 0.09;
+                for (let i = 0; i < timeData.length; i += 4) {
+                    const v = timeData[i] / 128.0;
+                    const wy = (v * h) / 2;
+                    if (i === 0) ctx.moveTo(wx, wy);
+                    else ctx.lineTo(wx, wy);
+                    wx += slice * 4;
+                }
+                ctx.stroke();
+            }
+        }
+
+        // Ana Animasyon Döngüsü
+        function animate() {
+            const dpr = window.devicePixelRatio || 1;
+            const w = canvas.width / dpr;
+            const h = canvas.height / dpr;
+
+            if (state.isPlaying && state.audioBuffer) {
+                const pos = getPlaybackPos();
+                timelineSlider.value = pos;
+                timeCurrent.textContent = formatSec(pos);
+            }
+
+            let freqData = null;
+            let timeData = null;
+            let realSubEnergy = 0;
+
+            if (analyserNode && state.isPlaying) {
+                freqData = new Uint8Array(analyserNode.frequencyBinCount);
+                timeData = new Uint8Array(analyserNode.frequencyBinCount);
+                analyserNode.getByteFrequencyData(freqData);
+                analyserNode.getByteTimeDomainData(timeData);
+
+                // Saf 20Hz-110Hz Sub-Bass Analizi (Zaman-uzayı RMS + Düşük FFT)
+                if (subAnalyserNode) {
+                    const subTime = new Float32Array(subAnalyserNode.fftSize);
+                    subAnalyserNode.getFloatTimeDomainData(subTime);
+                    let rms = 0;
+                    for (let i = 0; i < subTime.length; i++) {
+                        rms += subTime[i] * subTime[i];
+                    }
+                    rms = Math.sqrt(rms / subTime.length);
+                    // RMS enerjisini 0.0 - 1.0 aralığına ölçekle (vokal/tiz yokken 0'a yakın kalır)
+                    realSubEnergy = Math.min(1.0, rms * 3.1);
+                }
+            }
+
+            if (state.screen === 'studio') {
+                if (state.mode === 'bass') {
+                    drawPurpleCupVisualizer(w, h, realSubEnergy);
+                } else {
+                    drawCleanVisualizer(w, h, freqData, timeData);
+                }
+            }
+
+            requestAnimationFrame(animate);
+        }
+
+        window.onload = () => {
+            syncBassControls();
+            syncTrebleControls();
+            animate();
+        };
+    </script>
+</body>
+</html>
